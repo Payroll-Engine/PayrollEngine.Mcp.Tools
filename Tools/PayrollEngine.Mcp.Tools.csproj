@@ -17,8 +17,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="PayrollEngine.Mcp.Core" Version="$(Version)" />
-		<PackageReference Include="PayrollEngine.Lex" Version="$(Version)" PrivateAssets="none" />
+		<PackageReference Include="PayrollEngine.Mcp.Core" Version="$(McpVersion)" />
+		<PackageReference Include="PayrollEngine.Lex" Version="$(LexVersion)" PrivateAssets="none" />
 	</ItemGroup>
 
 	<!-- include xml documention files and json schemas to the nuget package -->
