@@ -12,6 +12,9 @@ on:
         description: 'Dry run (draft release, no commit, no latest tag)'
         type: boolean
         default: false
+      lex_version:
+        description: 'Lex library version (empty: keep LexVersion of Directory.Build.props)'
+        required: false
 
 permissions:
   contents: write
@@ -31,9 +34,11 @@ jobs:
             VERSION="${{ github.event.client_payload.version }}"
             IS_PRERELEASE="${{ github.event.client_payload.is_prerelease }}"
             DRY_RUN="${{ github.event.client_payload.dry_run }}"
+            LEX_VERSION="${{ github.event.client_payload.lex_version }}"
           else
             VERSION="${{ inputs.version }}"
             DRY_RUN="${{ inputs.dry_run }}"
+            LEX_VERSION="${{ inputs.lex_version }}"
             if [[ "$VERSION" == *-* ]]; then
               IS_PRERELEASE="true"
             else
@@ -41,6 +46,7 @@ jobs:
             fi
           fi
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "lex_version=${LEX_VERSION}" >> $GITHUB_OUTPUT
           echo "is_prerelease=${IS_PRERELEASE}" >> $GITHUB_OUTPUT
           echo "dry_run=${DRY_RUN}" >> $GITHUB_OUTPUT
           if [ "${DRY_RUN}" = "true" ]; then
@@ -106,7 +112,14 @@ jobs:
             sed -i "s|<Version>${CURRENT}</Version>|<Version>${VERSION}</Version>|" Directory.Build.props
             echo "✅ Updated: ${CURRENT} → ${VERSION}"
           fi
-          grep '<Version>' Directory.Build.props
+          LEX_VERSION="${{ steps.params.outputs.lex_version }}"
+          if [ -n "${LEX_VERSION}" ]; then
+            sed -i "s|<LexVersion>[^<]*</LexVersion>|<LexVersion>${LEX_VERSION}</LexVersion>|" Directory.Build.props
+            echo "✅ LexVersion → ${LEX_VERSION}"
+          else
+            echo "ℹ️ LexVersion kept"
+          fi
+          grep '<Version>\|<LexVersion>' Directory.Build.props
 
       - name: Commit version bump
         if: steps.params.outputs.dry_run != 'true'
